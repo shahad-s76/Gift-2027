@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رسالة حب في بطريقها إلج قبل رأس السنة · 2027</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', system-ui, sans-serif;
+      background: linear-gradient(160deg, #fff1f2 0%, #ffe4e6 42%, #ffffff 100%);
+      color: #2a0a14;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .scene-stage {
+      position: relative;
+      height: 300px;
+      background: linear-gradient(180deg, #ffe4ec 0%, #fff5f7 68%, #fce7f3 68%, #f9a8d4 100%);
+      border: 2px solid rgba(225, 29, 72, 0.22);
+      overflow: hidden;
+    }
+
+    .road-dashes {
+      position: absolute;
+      bottom: 32px; left: 0; right: 0; height: 5px;
+      background: repeating-linear-gradient(90deg, rgba(255,255,255,0.95) 0 32px, transparent 32px 60px);
+      animation: moveRoad 1.1s linear infinite;
+    }
+    .scene-paused .road-dashes { animation-play-state: paused; }
+    @keyframes moveRoad { from { background-position-x: 0; } to { background-position-x: -60px; } }
+
+    .carrier-wrap {
+      position: absolute; bottom: 48px; right: 52%;
+      transform: translateX(50%);
+      transition: right 1.2s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.7s ease;
+      z-index: 20;
+    }
+    .carrier-wrap.at-door { right: 170px; }
+
+    .bike-bob { animation: bikeBob 0.55s ease-in-out infinite alternate; }
+    .scene-paused .bike-bob { animation: none; }
+    @keyframes bikeBob { from { transform: translateY(0px); } to { transform: translateY(-4px); } }
+
+    .wheel-spin { transform-origin: center; transform-box: fill-box; animation: spin 0.9s linear infinite; }
+    .scene-paused .wheel-spin { animation: none; }
+    @keyframes spin { to { transform: rotate(-360deg); } }
+
+    .butterfly-float { animation: flyFloat 2.1s ease-in-out infinite; }
+    @keyframes flyFloat {
+      0%, 100% { transform: translateY(-34px) rotate(-2deg); }
+      50% { transform: translateY(-56px) rotate(3deg); }
+    }
+    .wing-flap { transform-origin: right center; transform-box: fill-box; animation: flap 0.28s ease-in-out infinite alternate; }
+    .wing-flap-right { transform-origin: left center; transform-box: fill-box; animation: flapR 0.28s ease-in-out infinite alternate; }
+    @keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(0.42); } }
+    @keyframes flapR { from { transform: scaleX(1); } to { transform: scaleX(0.42); } }
+
+    .door-frame {
+      position: absolute; bottom: 44px; left: 34px; width: 112px; height: 174px;
+      border-radius: 56px 56px 4px 4px; background: #4c0519; border: 6px solid #fff;
+      box-shadow: 0 12px 28px rgba(159, 18, 57, 0.25); perspective: 600px; z-index: 15; cursor: pointer;
+    }
+    .door-panel {
+      width: 100%; height: 100%; border-radius: 50px 50px 2px 2px;
+      background: linear-gradient(160deg, #e11d48, #9f1239); transform-origin: left center;
+      transition: transform 0.9s cubic-bezier(0.34, 1.3, 0.64, 1);
+      display: flex; align-items: center; justify-content: flex-end; padding: 0 14px; position: relative;
+    }
+    .door-panel.open { transform: rotateY(-108deg); }
+
+    .door-knock { animation: knockShake 0.45s ease-in-out 3; }
+    .locked-shake { animation: lockShake 0.35s ease-in-out; }
+    @keyframes knockShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px) rotate(-1deg)} 75%{transform:translateX(5px) rotate(1deg)} }
+    @keyframes lockShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+    .knock-badge { position: absolute; top: 44px; left: 152px; opacity: 0; transform: scale(0.7); transition: all 0.3s ease; z-index: 25; }
+    .knock-badge.show { opacity: 1; transform: scale(1); }
+
+    .gift-lid { transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease; transform-origin: left bottom; }
+    .gift-open .gift-lid { transform: translate(-18px, -38px) rotate(-28deg); opacity: 0.92; }
+
+    /* === مشهد البيت الشتوي + الثلج + الأضواء + حركة GIF نحو البيت === */
+    .house-scene {
+      position: absolute;
+      bottom: 36px;
+      left: 16px;
+      width: 220px;
+      height: 215px;
+      z-index: 12;
+      pointer-events: none;
+    }
+    .house-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .door-frame {
+      position: absolute;
+      bottom: 42px;
+      left: 88px;
+      width: 76px;
+      height: 118px;
+      border-radius: 38px 38px 3px 3px;
+      border-width: 4px;
+      z-index: 16;
+      cursor: pointer;
+    }
+    .door-panel {
+      border-radius: 34px 34px 2px 2px;
+    }
+    .bear-seat {
+      position: absolute;
+      bottom: 28px;
+      left: -34px;
+      width: 145px;
+      height: auto;
+      z-index: 18;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      filter: contrast(1.1) saturate(1.15);
+      pointer-events: none;
+    }
+    .xmas-tree {
+      position: absolute;
+      bottom: 38px;
+      left: 204px;
+      width: 68px;
+      height: 105px;
+      z-index: 14;
+      pointer-events: none;
+    }
+    .bulb {
+      animation: twinkle 1.4s ease-in-out infinite alternate;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .bulb:nth-child(2n) { animation-delay: 0.4s; }
+    .bulb:nth-child(3n) { animation-delay: 0.8s; }
+    @keyframes twinkle {
+      from { opacity: 0.45; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1.12); }
+    }
+
+    @keyframes rideTowardHouse {
+      0%   { right: 4px; }
+      45%  { right: 34%; }
+      55%  { right: 34%; }
+      100% { right: 4px; }
+    }
+    .carrier-wrap:not(.at-door) {
+      animation: rideTowardHouse 6.5s ease-in-out infinite;
+    }
+
+    @media (max-width: 640px) {
+      .house-scene { left: -6px; transform: scale(0.84); transform-origin: bottom left; }
+      .door-frame { left: 63px; bottom: 40px; transform: scale(0.64); transform-origin: bottom left; }
+      .bear-seat { left: -12px; width: 64px; bottom: 36px; }
+      .xmas-tree { left: 152px; transform: scale(0.90); transform-origin: bottom left; }
+      .carrier-wrap { right: -4px; transform: scale(0.68); transform-origin: bottom right; }
+      .carrier-wrap.at-door { right: 120px; }
+      @keyframes rideTowardHouse {
+        0%   { right: -6px; }
+        50%  { right: 10%; }
+        100% { right: -6px; }
+      }
+    }
+    #carrier-wrap svg {
+      transform: translate(12px, 14px) scale(0.75);
+      transform-origin: center bottom;
+    }
+    @media (max-width: 640px){
+      #carrier-wrap svg{
+        transform: translate(26px, 18px) scale(0.68);
+      }
+    }
+    .bear-seat {
+      width: 150px !important;
+      bottom: 24px !important;
+      left: -38px !important;
+      transform: scale(1.6);
+      transform-origin: center bottom;
+    }
+    @media (max-width: 640px) {
+      .bear-seat {
+        width: 85px !important;
+        bottom: 22px !important;
+        left: -30px !important;
+        transform: scale(1.75);
+        transform-origin: center bottom;
+      }
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-6">
+  <div class="max-w-4xl w-full mx-auto space-y-6">
+
+    <header class="text-center pt-2">
+      <div class="inline-block px-4 py-1 rounded-full bg-white border border-rose-200 text-rose-600 text-xs font-extrabold mb-2">
+        كبسولة زمن · 2027
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-black text-rose-600">
+        هدية بطريقها إلج قبل رأس السنة 🎁
+      </h1>
+      <p id="header-desc" class="text-xs sm:text-sm text-rose-900/75 font-semibold mt-1">
+        جهّزي هديتك (اختاري شخص بصورته، بزونة، أو فراشة + اكتبي الرسالة)، ثم اضغطي «ختم الهدية» أو حمّليها كملف جاهز للإرسال!
+      </p>
+    </header>
+
+    <section class="bg-white/95 rounded-3xl p-4 sm:p-6 shadow-xl border border-rose-200">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <span class="text-xs font-bold text-rose-500">حالة التوصيل</span>
+          <h2 id="status-text" class="text-base sm:text-lg font-extrabold text-rose-950">بالطريق لتوصيل هديتج🥹...</h2>
+        </div>
+        <div class="flex items-center gap-2 bg-rose-50 border border-rose-200 rounded-2xl px-4 py-2">
+          <span id="lock-icon" class="text-sm">🔒</span>
+          <span class="text-xs font-bold text-rose-600">المتبقي:</span>
+          <span id="countdown-display" class="font-extrabold text-sm sm:text-base text-rose-700" dir="ltr">00d 00:00:00</span>
+        </div>
+      </div>
+
+      <div id="scene-stage" class="scene-stage rounded-2xl">
+        <div class="absolute top-6 right-16 w-20 h-7 bg-white/85 rounded-full"></div>
+        <div class="absolute top-12 right-64 w-14 h-5 bg-white/75 rounded-full"></div>
+        <div class="absolute top-8 left-44 w-24 h-7 bg-white/85 rounded-full"></div>
+
+        <div id="knock-badge" class="knock-badge bg-white border-2 border-rose-500 text-rose-600 font-black text-sm px-3.5 py-1.5 rounded-2xl shadow-lg">
+          طق طق! وصلت الهدية 🎁
+        </div>
+
+        <div class="house-scene">
+          <svg class="house-svg" viewBox="0 0 220 215" fill="none">
+            <rect x="150" y="34" width="22" height="36" rx="3" fill="#be123c"/>
+            <rect x="147" y="31" width="28" height="7" rx="3" fill="#ffffff"/>
+            <rect x="30" y="96" width="160" height="114" rx="6" fill="#fff5f5" stroke="#fda4af" stroke-width="2.5"/>
+            <rect x="46" y="122" width="32" height="32" rx="6" fill="#fef08a" stroke="#f59e0b" stroke-width="2.5"/>
+            <line x1="62" y1="122" x2="62" y2="154" stroke="#f59e0b" stroke-width="2"/>
+            <line x1="46" y1="138" x2="78" y2="138" stroke="#f59e0b" stroke-width="2"/>
+            <rect x="144" y="122" width="32" height="32" rx="6" fill="#fef08a" stroke="#f59e0b" stroke-width="2.5"/>
+            <line x1="160" y1="122" x2="160" y2="154" stroke="#f59e0b" stroke-width="2"/>
+            <line x1="144" y1="138" x2="176" y2="138" stroke="#f59e0b" stroke-width="2"/>
+            <polygon points="12,102 110,24 208,102" fill="#e11d48" stroke="#9f1239" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M10 101 Q34 90 56 102 Q80 91 110 24 Q142 91 164 102 Q186 90 210 101 L202 88 L110 14 L18 88 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+            <path d="M22 98 Q66 116 110 98 Q154 116 198 98" stroke="#475569" stroke-width="1.8" fill="none"/>
+            <circle class="bulb" cx="30" cy="101" r="4.5" fill="#ff1744"/>
+            <circle class="bulb" cx="50" cy="107" r="4.5" fill="#fbbf24"/>
+            <circle class="bulb" cx="72" cy="108" r="4.5" fill="#10b981"/>
+            <circle class="bulb" cx="92" cy="104" r="4.5" fill="#38bdf8"/>
+            <circle class="bulb" cx="110" cy="99" r="4.5" fill="#ff4081"/>
+            <circle class="bulb" cx="128" cy="104" r="4.5" fill="#fbbf24"/>
+            <circle class="bulb" cx="148" cy="108" r="4.5" fill="#ff1744"/>
+            <circle class="bulb" cx="170" cy="107" r="4.5" fill="#10b981"/>
+            <circle class="bulb" cx="190" cy="101" r="4.5" fill="#fbbf24"/>
+          </svg>
+        </div>
+
+        <video src="bear.mp4" class="bear-seat" autoplay loop muted playsinline></video>
+
+        <svg class="xmas-tree" viewBox="0 0 80 120" fill="none">
+          <rect x="33" y="94" width="14" height="22" rx="2" fill="#78350f"/>
+          <polygon points="40,12 10,58 70,58" fill="#15803d"/>
+          <polygon points="40,34 6,80 74,80" fill="#166534"/>
+          <polygon points="40,54 2,98 78,98" fill="#14532d"/>
+          <polygon points="40,2 43,10 52,10 45,15 48,23 40,18 32,23 35,15 28,10 37,10" fill="#fbbf24"/>
+          <circle class="bulb" cx="30" cy="48" r="4" fill="#ff1744"/>
+          <circle class="bulb" cx="50" cy="52" r="4" fill="#fbbf24"/>
+          <circle class="bulb" cx="26" cy="72" r="4" fill="#38bdf8"/>
+          <circle class="bulb" cx="46" cy="68" r="4" fill="#ff4081"/>
+          <circle class="bulb" cx="60" cy="74" r="4" fill="#fbbf24"/>
+          <circle class="bulb" cx="20" cy="90" r="4" fill="#ff1744"/>
+          <circle class="bulb" cx="42" cy="88" r="4" fill="#ffffff"/>
+          <circle class="bulb" cx="60" cy="92" r="4" fill="#ff4081"/>
+        </svg>
+
+        <div id="door-frame" class="door-frame" title="اضغطي لفتح الباب بعد وصول الوقت">
+          <div class="w-full h-full flex items-center justify-center text-white text-xs font-bold text-center px-2">
+            اضغطي لاستلام الهدية
+          </div>
+          <div id="door-panel" class="door-panel absolute inset-0">
+            <div class="w-3.5 h-3.5 rounded-full bg-amber-300 shadow border border-amber-500"></div>
+          </div>
+        </div>
+
+        <div id="carrier-wrap" class="carrier-wrap"></div>
+        <div class="road-dashes"></div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3 bg-rose-50/75 border border-rose-200 rounded-2xl px-4 py-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold text-rose-800">
+          <span>من:</span>
+          <span id="view-sender-name" class="text-rose-600 font-black">شهد</span>
+          <span class="text-rose-300">|</span>
+          <span>موعد الفتح الإلزامي:</span>
+          <span id="view-target-date" class="text-rose-700 font-extrabold" dir="ltr"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-owner-unlock" type="button" class="hidden px-3 py-1 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition">
+            فتح الباب والوصول (لي فقط)
+          </button>
+          <span id="lock-status-pill" class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold">
+            مقفولة لحد رأس السنة
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section id="creator-panel" class="bg-white/95 rounded-3xl p-5 sm:p-6 shadow-xl border border-rose-200 space-y-4">
+      <div>
+        <h3 class="text-lg font-extrabold text-rose-700">جهّزي هديتك وكلامك</h3>
+        <p class="text-xs text-rose-900/65">بعد ما تخلصين الكتابة ورفع الصورة، اختميها أو حمّلي الملف الجاهز لإرساله!</p>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-rose-900 mb-2">بأيد منو تدزون الهدية؟</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-carrier="person" class="carrier-btn py-3 px-2 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-700 font-extrabold text-xs sm:text-sm transition">😍 انتو بنفسكم</button>
+          <button type="button" data-carrier="cat" class="carrier-btn py-3 px-2 rounded-2xl border-2 border-rose-100 bg-white text-rose-900/75 font-bold text-xs sm:text-sm hover:border-rose-300 transition">🐱 بثبوثة</button>
+          <button type="button" data-carrier="butterfly" class="carrier-btn py-3 px-2 rounded-2xl border-2 border-rose-100 bg-white text-rose-900/75 font-bold text-xs sm:text-sm hover:border-rose-300 transition">🦋 فراشة</button>
+        </div>
+      </div>
+
+      <div id="person-photo-box" class="rounded-2xl bg-rose-50/70 border border-rose-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-extrabold text-rose-800">خلو صورتكم</div>
+          <div class="text-[11px] text-rose-900/65">تصير تلقائية مكان وجه الشخص الافتراضي</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition">
+            اختيار صورة
+            <input id="input-person-photo" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="btn-clear-photo" type="button" class="px-3 py-2 rounded-xl bg-white border border-rose-200 text-rose-600 text-xs font-bold hover:bg-rose-50">حذف</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-rose-900 mb-1" for="inp-sender">الاسم</label>
+          <input id="inp-sender" type="text" placeholder="اسم الحلو بلا زحمة 😙" class="w-full rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm focus:outline-none focus:border-rose-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-rose-900 mb-1" for="inp-target">موعد الفتح الإلزامي</label>
+          <input id="inp-target" type="datetime-local" class="w-full rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm focus:outline-none focus:border-rose-500" dir="ltr" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-rose-900 mb-1" for="inp-message">كلامكم / الرسالة السرية داخل الهدية</label>
+        <textarea id="inp-message" rows="3" class="w-full rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm focus:outline-none focus:border-rose-500 resize-none" placeholder="رسالتكم 💕..."></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <button id="btn-seal-here" type="button" class="py-3 rounded-xl bg-gradient-to-l from-rose-600 to-pink-500 text-white font-extrabold text-sm shadow-lg hover:opacity-95 transition">
+          ختم الهدية وقفلها لحد الموعد 🔒
+        </button>
+        <button id="btn-download-sealed" type="button" class="py-3 rounded-xl bg-white border-2 border-rose-500 text-rose-600 font-extrabold text-sm hover:bg-rose-50 transition">
+          تحميل ملف هدية جاهز للإرسال 🎁
+        </button>
+      </div>
+    </section>
+
+    <section class="bg-white/95 rounded-3xl p-5 sm:p-6 shadow-xl border border-rose-200 flex flex-col items-center text-center">
+      <div id="gift-box-wrap" class="cursor-pointer p-3 transition-transform hover:scale-105">
+        <svg width="136" height="122" viewBox="0 0 140 130" fill="none">
+          <rect x="22" y="54" width="96" height="68" rx="10" fill="#ff1744"/>
+          <rect x="61" y="54" width="18" height="68" fill="#ffe4e6"/>
+          <g class="gift-lid">
+            <rect x="14" y="34" width="112" height="24" rx="7" fill="#d50032"/>
+            <rect x="61" y="34" width="18" height="24" fill="#fff"/>
+            <path d="M70 34 C54 14, 30 22, 46 34 Z" fill="#ff80ab"/>
+            <path d="M70 34 C86 14, 110 22, 94 34 Z" fill="#ff80ab"/>
+          </g>
+        </svg>
+      </div>
+      <p id="gift-hint" class="text-xs sm:text-sm font-bold text-rose-900/75">
+        بعد ما تنختم الهدية، لن يفتح الباب أو الرسالة إلا عند وصول الموعد المحدد!
+      </p>
+    </section>
+
+    <section id="inbox-panel" class="hidden bg-white/95 rounded-3xl p-5 sm:p-6 shadow-xl border border-rose-200 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-base font-extrabold text-rose-700">الهدايا الواردة 💌</h3>
+        <div class="flex items-center gap-2">
+          <button id="btn-back-my-gift" type="button" class="hidden px-3 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-extrabold hover:bg-rose-100">
+            العودة لهديتي
+          </button>
+          <span id="inbox-count" class="text-xs font-extrabold text-rose-500">0</span>
+        </div>
+      </div>
+      <div id="inbox-list" class="space-y-2 text-sm text-rose-950"></div>
+    </section>
+  </div>
+
+  <div id="message-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-rose-950/55 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-4 sm:p-6 shadow-2xl border-2 border-rose-300 text-center space-y-3 my-auto">
+      <div class="text-3xl sm:text-4xl">🎉🎁</div>
+      <h2 class="text-lg sm:text-xl font-black text-rose-600">كل عام وأنتِ بألف خير · 2027</h2>
+
+      <!-- كارت الهدية المفتوحة -->
+      <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3.5 sm:p-4 space-y-3 text-right">
+        <div class="flex items-center justify-between gap-2 border-b border-rose-200/80 pb-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img id="reveal-photo" src="" alt="" class="hidden w-12 h-12 rounded-full object-cover border-2 border-rose-400 shrink-0" />
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-rose-500">نوع التوصيل</div>
+              <div id="reveal-carrier" class="text-xs sm:text-sm font-black text-rose-800 truncate">😍 شخص</div>
+            </div>
+          </div>
+          <div class="text-left shrink-0">
+            <div class="text-[11px] font-bold text-rose-500">من</div>
+            <div id="reveal-sender" class="text-xs sm:text-sm font-black text-rose-700"></div>
+          </div>
+        </div>
+        <div class="rounded-xl bg-white/90 border border-rose-100 p-3 text-sm sm:text-base font-bold text-rose-950 leading-relaxed whitespace-pre-line text-center" id="reveal-message"></div>
+      </div>
+
+      <div id="reply-box" class="text-right space-y-2.5 pt-2 border-t border-rose-100">
+        <input id="inp-reply-name" type="text" placeholder="اسمك" class="w-full rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs focus:outline-none focus:border-rose-500" />
+
+        <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-rose-800">اختيار الموصِل</span>
+            <span id="reply-preview-text" class="px-2.5 py-0.5 rounded-full bg-white border border-rose-200 text-[11px] font-extrabold text-rose-700">😍 شخص</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-reply-carrier="person" class="reply-carrier-btn min-w-0 py-2 px-1 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-700 text-[11px] font-extrabold truncate">😍 شخص</button>
+            <button type="button" data-reply-carrier="cat" class="reply-carrier-btn min-w-0 py-2 px-1 rounded-xl border-2 border-rose-200 bg-white text-rose-900/75 text-[11px] font-bold truncate">🐱 بثبوثة</button>
+            <button type="button" data-reply-carrier="butterfly" class="reply-carrier-btn min-w-0 py-2 px-1 rounded-xl border-2 border-rose-200 bg-white text-rose-900/75 text-[11px] font-bold truncate">🦋 فراشة</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-extrabold whitespace-nowrap">
+            صورة وجه (اختياري)
+            <input id="inp-reply-photo" type="file" accept="image/*" class="hidden" />
+          </label>
+          <span id="reply-photo-status" class="text-[11px] text-rose-900/65">بدون صورة</span>
+        </div>
+
+        <textarea id="inp-reply-msg" rows="2" placeholder="اكتب رسالة هدية / رد..." class="w-full rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs focus:outline-none focus:border-rose-500 resize-none"></textarea>
+        <button id="btn-send-reply" type="button" class="w-full py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-extrabold text-xs transition">إرسال رسالة هدية 💌</button>
+        <input id="inp-reply-link" type="text" readonly placeholder="رابط الرد سيظهر هنا بعد الإرسال..." class="hidden w-full rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] text-rose-800 select-all" dir="ltr" />
+      </div>
+
+      <button id="btn-close-msg" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm transition">إغلاق</button>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-rose-700 text-white px-5 py-2.5 rounded-2xl shadow-xl text-sm font-bold"></div>
+
+  <script id="gift-data-script">
+    const SEALED_FOREVER = false;
+    const EMBEDDED_CONFIG = null;
+  </script>
+
+  <script>
+    const DEFAULT_CONFIG = {
+      carrier: 'person',
+      personPhoto: '',
+      sender: '',
+      targetDateTime: '2027-01-01T00:00',
+      message: '',
+      isSealed: false
+    };
+
+    const STORAGE_KEY = 'gift_capsule_2027_v6';
+    const INBOX_KEY = 'gift_capsule_2027_inbox_v2';
+    const OWNER_KEY = 'gift_capsule_2027_owner_v2';
+
+    let ownerConfigSnapshot = null;
+    let replyCarrier = 'person';
+    let replyPhotoData = '';
+    let ownerForceUnlock = false;
+
+    function isRecipientLink() {
+      return SEALED_FOREVER || (window.location.hash || '').startsWith('#gift=');
+    }
+
+    function isOwnerView() {
+      if (isRecipientLink()) return false;
+      try {
+        if (!localStorage.getItem(OWNER_KEY)) localStorage.setItem(OWNER_KEY, '1');
+        return localStorage.getItem(OWNER_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function carrierLabel(carrier) {
+      if (carrier === 'cat') return '🐱 بثبوثة';
+      if (carrier === 'butterfly') return '🦋 فراشة';
+      return '😍 شخص';
+    }
+
+    function compressPhotoDataUrl(dataUrl, callback) {
+      if (!dataUrl) return callback('');
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxSide = 120;
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        callback(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = () => callback('');
+      img.src = dataUrl;
+    }
+
+    function loadInbox() {
+      try { return JSON.parse(localStorage.getItem(INBOX_KEY) || '[]'); } catch (e) { return []; }
+    }
+
+    function saveInbox(items) {
+      try { localStorage.setItem(INBOX_KEY, JSON.stringify(items)); } catch (e) {}
+    }
+
+    function resetSceneForReplay() {
+      hasArrived = false;
+      doorOpened = false;
+      ownerForceUnlock = false;
+      document.getElementById('scene-stage').classList.remove('scene-paused');
+      document.getElementById('carrier-wrap').classList.remove('at-door');
+      document.getElementById('door-panel').classList.remove('open');
+      document.getElementById('door-frame').classList.remove('door-knock');
+      document.getElementById('knock-badge').classList.remove('show');
+      document.getElementById('gift-box-wrap').classList.remove('gift-open');
+      document.getElementById('lock-icon').textContent = '🔒';
+      const pill = document.getElementById('lock-status-pill');
+      pill.textContent = 'مقفولة لحد رأس السنة';
+      pill.className = 'px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold';
+      document.getElementById('status-text').textContent = 'بالطريق لتوصيل هديتج🥹...';
+    }
+
+    function previewIncomingGift(index) {
+      if (!isOwnerView()) return;
+      const items = loadInbox();
+      const item = items[index];
+      if (!item) return;
+      if (!ownerConfigSnapshot) ownerConfigSnapshot = Object.assign({}, config);
+
+      config = Object.assign({}, DEFAULT_CONFIG, {
+        carrier: item.carrier || 'person',
+        personPhoto: item.personPhoto || '',
+        sender: item.from || 'المستلم',
+        targetDateTime: item.targetDateTime || new Date(Date.now() - 1000).toISOString().slice(0, 16),
+        message: item.text || '',
+        isSealed: true
+      });
+
+      resetSceneForReplay();
+      updateUIState();
+      updateCountdown();
+      document.getElementById('btn-back-my-gift').classList.remove('hidden');
+      document.getElementById('scene-stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast(`تم تحميل هدية ${item.from || 'المرسل'} — اضغطي على الباب أو الهدية لفتحها`);
+    }
+
+    function renderInbox() {
+      const panel = document.getElementById('inbox-panel');
+      if (!isOwnerView()) {
+        panel.classList.add('hidden');
+        document.getElementById('inbox-list').innerHTML = '';
+        return;
+      }
+      panel.classList.remove('hidden');
+      const items = loadInbox();
+      const list = document.getElementById('inbox-list');
+      document.getElementById('inbox-count').textContent = String(items.length);
+      if (!items.length) {
+        list.innerHTML = '<div class="text-xs text-rose-900/60">لا توجد هدايا واردة بعد.</div>';
+        return;
+      }
+      list.innerHTML = items.map((item, idx) => `
+        <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            ${item.personPhoto ? `<img src="${item.personPhoto}" alt="" class="w-10 h-10 rounded-full object-cover border border-rose-300 shrink-0" />` : ''}
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold text-rose-700">
+                <span>${item.from || 'مجهول'}</span>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-rose-200">${carrierLabel(item.carrier)}</span>
+                <span dir="ltr" class="text-rose-500">${item.at || ''}</span>
+              </div>
+              <div class="whitespace-pre-line font-bold">${item.text || ''}</div>
+            </div>
+          </div>
+          <button type="button" onclick="previewIncomingGift(${idx})" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition">
+            عرض الهدية
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function pushIncomingGift(entry) {
+      const items = loadInbox();
+      items.unshift(entry);
+      saveInbox(items);
+      renderInbox();
+    }
+
+    function loadConfig() {
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#gift=')) {
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(hash.slice(6))))));
+          return Object.assign({}, DEFAULT_CONFIG, decoded, { isSealed: true });
+        } catch (e) {}
+      }
+      if (SEALED_FOREVER && EMBEDDED_CONFIG) return Object.assign({}, DEFAULT_CONFIG, EMBEDDED_CONFIG, { isSealed: true });
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return Object.assign({}, DEFAULT_CONFIG, JSON.parse(raw));
+      } catch (e) {}
+      return Object.assign({}, DEFAULT_CONFIG);
+    }
+
+    function saveConfig() {
+      if (SEALED_FOREVER || isRecipientLink()) return;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (e) {}
+    }
+
+    let config = loadConfig();
+    let hasArrived = false;
+    let doorOpened = false;
+
+    function isTimeReached() {
+      if (isOwnerView() && ownerForceUnlock) return true;
+      const target = new Date(config.targetDateTime).getTime();
+      if (Number.isNaN(target)) return false;
+      return Date.now() >= target;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function playKnockSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [0, 0.22, 0.44].forEach(offset => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(140, ctx.currentTime + offset);
+          osc.frequency.exponentialRampToValueAtTime(65, ctx.currentTime + offset + 0.08);
+          gain.gain.setValueAtTime(0.25, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.11);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset); osc.stop(ctx.currentTime + offset + 0.12);
+        });
+      } catch (e) {}
+    }
+
+    function burstConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 95, spread: 80, origin: { y: 0.55 }, colors: ['#ff1744', '#ff80ab', '#fbbf24', '#ffffff'] });
+      }
+    }
+
+    function renderCarrier() {
+      const wrap = document.getElementById('carrier-wrap');
+      const giftSvg = `
+        <g transform="translate(8, 22)">
+          <rect x="0" y="6" width="28" height="22" rx="4" fill="#ff1744"/>
+          <rect x="11" y="6" width="6" height="22" fill="#ffe4e6"/>
+          <rect x="-2" y="2" width="32" height="7" rx="3" fill="#d50032"/>
+          <path d="M14 2 C8 -7, 1 -2, 7 2 Z" fill="#ff80ab"/>
+          <path d="M14 2 C20 -7, 27 -2, 21 2 Z" fill="#ff80ab"/>
+        </g>`;
+
+      if (config.carrier === 'butterfly') {
+        wrap.innerHTML = `
+          <div class="butterfly-float">
+            <svg width="130" height="125" viewBox="0 0 130 125" fill="none">
+              <g class="wing-flap">
+                <path d="M62 46 C20 5, 4 38, 36 56 C10 72, 28 96, 62 66 Z" fill="#ff80ab" stroke="#e11d48" stroke-width="2"/>
+                <circle cx="34" cy="36" r="5" fill="#fff" opacity="0.85"/>
+              </g>
+              <g class="wing-flap-right">
+                <path d="M68 46 C110 5, 126 38, 94 56 C120 72, 102 96, 68 66 Z" fill="#ff4081" stroke="#be123c" stroke-width="2"/>
+                <circle cx="96" cy="36" r="5" fill="#fff" opacity="0.85"/>
+              </g>
+              <ellipse cx="65" cy="52" rx="6" ry="20" fill="#4c0519"/>
+              <circle cx="65" cy="28" r="7" fill="#4c0519"/>
+              <path d="M62 22 C58 10, 50 10, 48 14" stroke="#4c0519" stroke-width="2" stroke-linecap="round"/>
+              <path d="M68 22 C72 10, 80 10, 82 14" stroke="#4c0519" stroke-width="2" stroke-linecap="round"/>
+              <g transform="translate(43, 56)">${giftSvg}</g>
+            </svg>
+          </div>`;
+        return;
+      }
+
+      let headHtml = '';
+      if (config.carrier === 'cat') {
+        headHtml = `
+          <g transform="translate(76, 12)">
+            <polygon points="8,16 14,2 22,16" fill="#fff" stroke="#f43f5e" stroke-width="2"/>
+            <polygon points="30,16 38,2 44,16" fill="#fff" stroke="#f43f5e" stroke-width="2"/>
+            <circle cx="26" cy="28" r="19" fill="#fff" stroke="#f43f5e" stroke-width="2.5"/>
+            <circle cx="19" cy="26" r="2.5" fill="#2a0a14"/>
+            <circle cx="33" cy="26" r="2.5" fill="#2a0a14"/>
+            <polygon points="24,31 28,31 26,34" fill="#ff4081"/>
+            <path d="M22 36 Q26 40 30 36" stroke="#2a0a14" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <line x1="6" y1="29" x2="14" y2="30" stroke="#9f1239" stroke-width="1.4"/>
+            <line x1="38" y1="30" x2="46" y2="29" stroke="#9f1239" stroke-width="1.4"/>
+          </g>`;
+      } else if (config.personPhoto) {
+        headHtml = `
+          <defs><clipPath id="user-head-clip"><circle cx="102" cy="40" r="22"/></clipPath></defs>
+          <circle cx="102" cy="40" r="23" fill="#fff" stroke="#ff1744" stroke-width="3"/>
+          <image href="${config.personPhoto}" x="80" y="18" width="44" height="44" preserveAspectRatio="xMidYMid slice" clip-path="url(#user-head-clip)"/>`;
+      } else {
+        headHtml = `
+          <g transform="translate(80, 18)">
+            <circle cx="22" cy="22" r="20" fill="#ffe4e6" stroke="#ff1744" stroke-width="2.5"/>
+            <circle cx="15" cy="19" r="2.3" fill="#2a0a14"/>
+            <circle cx="29" cy="19" r="2.3" fill="#2a0a14"/>
+            <path d="M16 28 Q22 34 28 28" stroke="#e11d48" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </g>`;
+      }
+
+      wrap.innerHTML = `
+        <div class="bike-bob">
+          <svg width="170" height="145" viewBox="0 0 170 145" fill="none">
+            <g class="wheel-spin">
+              <circle cx="42" cy="112" r="24" fill="#fff" stroke="#be123c" stroke-width="5"/>
+              <line x1="42" y1="88" x2="42" y2="136" stroke="#fda4af" stroke-width="2"/>
+              <line x1="18" y1="112" x2="66" y2="112" stroke="#fda4af" stroke-width="2"/>
+            </g>
+            <g class="wheel-spin">
+              <circle cx="128" cy="112" r="24" fill="#fff" stroke="#be123c" stroke-width="5"/>
+              <line x1="128" y1="88" x2="128" y2="136" stroke="#fda4af" stroke-width="2"/>
+              <line x1="104" y1="112" x2="152" y2="112" stroke="#fda4af" stroke-width="2"/>
+            </g>
+            <path d="M42 112 L68 74 L112 74 L128 112 M68 74 L86 112 L128 112 M68 74 L56 62 L44 62" stroke="#ff1744" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="translate(20, 32)">${giftSvg}</g>
+            <path d="M102 62 C110 66, 114 82, 108 94 L82 94 C78 82, 82 68, 92 62 Z" fill="#f43f5e"/>
+            <path d="M90 70 L60 64" stroke="#f43f5e" stroke-width="8" stroke-linecap="round"/>
+            ${headHtml}
+          </svg>
+        </div>`;
+    }
+
+    function updateCarrierButtons() {
+      document.querySelectorAll('.carrier-btn').forEach(btn => {
+        const active = btn.dataset.carrier === config.carrier;
+        btn.className = active
+          ? 'carrier-btn py-3 px-2 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-700 font-extrabold text-xs sm:text-sm transition'
+          : 'carrier-btn py-3 px-2 rounded-2xl border-2 border-rose-100 bg-white text-rose-900/75 font-bold text-xs sm:text-sm hover:border-rose-300 transition';
+      });
+      document.getElementById('person-photo-box').classList.toggle('hidden', config.carrier !== 'person');
+    }
+
+    function updateReplyCarrierButtons() {
+      document.querySelectorAll('.reply-carrier-btn').forEach(btn => {
+        const active = btn.dataset.replyCarrier === replyCarrier;
+        btn.className = active
+          ? 'reply-carrier-btn min-w-0 py-2 px-1 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-700 text-[11px] font-extrabold truncate'
+          : 'reply-carrier-btn min-w-0 py-2 px-1 rounded-xl border-2 border-rose-200 bg-white text-rose-900/75 text-[11px] font-bold truncate';
+      });
+      document.getElementById('reply-preview-text').textContent = carrierLabel(replyCarrier);
+    }
+
+    function updateUIState() {
+      const recipientOnly = isRecipientLink();
+      const owner = isOwnerView();
+      document.getElementById('creator-panel').classList.toggle('hidden', recipientOnly || config.isSealed);
+      document.getElementById('btn-owner-unlock').classList.toggle('hidden', !owner);
+      document.getElementById('view-sender-name').textContent = config.sender || 'شهد';
+      document.getElementById('view-target-date').textContent = (config.targetDateTime || '').replace('T', ' ');
+      document.getElementById('header-desc').textContent = recipientOnly
+        ? 'تم ختم الهدية بإحكام — لن ينفتح الباب أو الرسالة إلا عند وصول الموعد المحدد!'
+        : 'جهّزي هديتك (اختاري شخص بصورته، بزونة، أو فراشة + اكتبي الرسالة)، ثم اضغطي «ختم الهدية» أو حمّليها كملف جاهز للإرسال!';
+      renderCarrier();
+      updateCarrierButtons();
+      renderInbox();
+    }
+
+    function triggerArrival() {
+      if (hasArrived) return;
+      hasArrived = true;
+      document.getElementById('scene-stage').classList.add('scene-paused');
+      document.getElementById('carrier-wrap').classList.add('at-door');
+      document.getElementById('lock-icon').textContent = '🔓';
+      const pill = document.getElementById('lock-status-pill');
+      pill.textContent = 'وصلت! جاهزة للفتح';
+      pill.className = 'px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold';
+      document.getElementById('status-text').textContent = 'وصلت الهدية عند الباب! اضغطي على الباب أو الهدية لفتحها 🎁';
+      document.getElementById('gift-hint').textContent = 'حان الوقت! اضغطي على الهدية أو الباب لقراءة الرسالة.';
+      setTimeout(() => {
+        document.getElementById('door-frame').classList.add('door-knock');
+        document.getElementById('knock-badge').classList.add('show');
+        playKnockSound();
+      }, 950);
+    }
+
+    function populateRevealCard() {
+      document.getElementById('reveal-carrier').textContent = carrierLabel(config.carrier);
+      document.getElementById('reveal-message').textContent = config.message;
+      document.getElementById('reveal-sender').textContent = config.sender || 'صديقتك';
+      const photoEl = document.getElementById('reveal-photo');
+      if (config.carrier === 'person' && config.personPhoto) {
+        photoEl.src = config.personPhoto;
+        photoEl.classList.remove('hidden');
+      } else {
+        photoEl.removeAttribute('src');
+        photoEl.classList.add('hidden');
+      }
+    }
+
+    function openDoorAndGift() {
+      if (!isTimeReached()) {
+        const door = document.getElementById('door-frame');
+        door.classList.remove('locked-shake');
+        void door.offsetWidth;
+        door.classList.add('locked-shake');
+        showToast('الهدية مقفلة! انتظري حتى يصل الموعد المحدد ⏳');
+        return;
+      }
+
+      if (!hasArrived) triggerArrival();
+      if (!doorOpened) {
+        doorOpened = true;
+        document.getElementById('door-panel').classList.add('open');
+        document.getElementById('knock-badge').classList.remove('show');
+        burstConfetti();
+        setTimeout(() => {
+          document.getElementById('gift-box-wrap').classList.add('gift-open');
+          populateRevealCard();
+          const modal = document.getElementById('message-modal');
+          modal.classList.remove('hidden'); modal.classList.add('flex');
+        }, 650);
+      } else {
+        populateRevealCard();
+        const modal = document.getElementById('message-modal');
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+      }
+    }
+
+    function updateCountdown() {
+      const target = new Date(config.targetDateTime).getTime();
+      if (Number.isNaN(target)) return;
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        document.getElementById('countdown-display').textContent = '00d 00:00:00';
+        triggerArrival();
+        return;
+      }
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      const p = n => String(n).padStart(2, '0');
+      document.getElementById('countdown-display').textContent = `${d}d ${p(h)}:${p(m)}:${p(s)}`;
+    }
+
+    function syncFormToConfig() {
+      config.sender = document.getElementById('inp-sender').value.trim() || 'شهد';
+      config.targetDateTime = document.getElementById('inp-target').value || '2027-01-01T00:00';
+      config.message = document.getElementById('inp-message').value.trim() || DEFAULT_CONFIG.message;
+    }
+
+    document.getElementById('inp-sender').value = config.sender || '';
+    document.getElementById('inp-target').value = config.targetDateTime || '2027-01-01T00:00';
+    document.getElementById('inp-message').value = config.message || '';
+
+    document.querySelectorAll('.carrier-btn').forEach(btn => btn.addEventListener('click', () => {
+      config.carrier = btn.dataset.carrier;
+      saveConfig(); updateCarrierButtons(); renderCarrier();
+    }));
+
+    document.querySelectorAll('.reply-carrier-btn').forEach(btn => btn.addEventListener('click', () => {
+      replyCarrier = btn.dataset.replyCarrier;
+      updateReplyCarrierButtons();
+    }));
+
+    document.getElementById('inp-reply-photo').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        compressPhotoDataUrl(reader.result, (compressed) => {
+          replyPhotoData = compressed;
+          document.getElementById('reply-photo-status').textContent = compressed ? 'تم إرفاق صورة' : 'بدون صورة';
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('input-person-photo').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        config.personPhoto = reader.result;
+        saveConfig(); renderCarrier(); showToast('تم تركيب صورتك بنجاح!');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btn-clear-photo').addEventListener('click', () => {
+      config.personPhoto = ''; saveConfig(); renderCarrier(); showToast('تم حذف الصورة');
+    });
+
+    document.getElementById('btn-owner-unlock').addEventListener('click', () => {
+      if (!isOwnerView()) return;
+      ownerForceUnlock = true;
+      triggerArrival();
+      showToast('تم فتح الوصول والباب لكِ فقط 🔓');
+    });
+
+    document.getElementById('btn-seal-here').addEventListener('click', () => {
+      syncFormToConfig();
+      config.isSealed = true;
+      saveConfig(); updateUIState(); updateCountdown();
+      try {
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({}, config, { isSealed: true })))));
+        const shareUrl = `${window.location.origin}${window.location.pathname}#gift=${encodeURIComponent(encoded)}`;
+        if (navigator.clipboard) navigator.clipboard.writeText(shareUrl).catch(() => {});
+      } catch (e) {}
+      showToast('تم ختم الهدية ونسخ رابط الإرسال! 🔒');
+    });
+
+    document.getElementById('btn-download-sealed').addEventListener('click', () => {
+      syncFormToConfig();
+      const payload = Object.assign({}, config, { isSealed: true });
+      const safeJson = JSON.stringify(payload).replace(/<\//g, '<\\/');
+      const dataTagContent = `\n    const SEALED_FOREVER = true;\n    const EMBEDDED_CONFIG = ${safeJson};\n  `;
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML.replace(
+        /<script id="gift-data-script">[\s\S]*?<\/script>/,
+        `<script id="gift-data-script">${dataTagContent}<\/script>`
+      );
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'gift_2027_sealed.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل ملف الهدية المختوم والجاهز للإرسال! 🎁');
+    });
+
+    document.getElementById('btn-send-reply').addEventListener('click', () => {
+      const from = document.getElementById('inp-reply-name').value.trim() || 'المستلم';
+      const text = document.getElementById('inp-reply-msg').value.trim();
+      if (!text) return;
+      const entry = {
+        from,
+        text,
+        carrier: replyCarrier,
+        personPhoto: replyCarrier === 'person' ? replyPhotoData : '',
+        targetDateTime: new Date(Date.now() - 1000).toISOString().slice(0, 16),
+        at: new Date().toLocaleString('ar-IQ')
+      };
+      if (isOwnerView()) pushIncomingGift(entry);
+      try {
+        const payload = btoa(unescape(encodeURIComponent(JSON.stringify(entry))));
+        const replyLink = `${window.location.origin}${window.location.pathname}#reply=${encodeURIComponent(payload)}`;
+        const linkInput = document.getElementById('inp-reply-link');
+        linkInput.value = replyLink;
+        linkInput.classList.remove('hidden');
+        if (navigator.clipboard) navigator.clipboard.writeText(replyLink).catch(() => {});
+      } catch (e) {}
+      document.getElementById('inp-reply-msg').value = '';
+      replyPhotoData = '';
+      document.getElementById('reply-photo-status').textContent = 'بدون صورة';
+      updateReplyCarrierButtons();
+      showToast('تم تجهيز رابط ردك ونسخه — أرسله لصاحب الهدية 💌');
+    });
+
+    document.getElementById('btn-back-my-gift').addEventListener('click', () => {
+      if (!ownerConfigSnapshot) return;
+      config = Object.assign({}, ownerConfigSnapshot);
+      ownerConfigSnapshot = null;
+      resetSceneForReplay();
+      updateUIState();
+      updateCountdown();
+      document.getElementById('btn-back-my-gift').classList.add('hidden');
+    });
+
+    (function ingestReplyHash() {
+      const h = window.location.hash || '';
+      if (!h.startsWith('#reply=')) return;
+      try {
+        const entry = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h.slice(7))))));
+        try { localStorage.setItem(OWNER_KEY, '1'); } catch (e) {}
+        pushIncomingGift(entry);
+        showToast('وصلتك رسالة هدية جديدة 💌');
+      } catch (e) {}
+    })();
+
+    document.getElementById('door-frame').addEventListener('click', openDoorAndGift);
+    document.getElementById('gift-box-wrap').addEventListener('click', openDoorAndGift);
+    document.getElementById('btn-close-msg').addEventListener('click', () => {
+      const modal = document.getElementById('message-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    });
+
+    updateReplyCarrierButtons();
+    renderInbox();
+    updateUIState();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
