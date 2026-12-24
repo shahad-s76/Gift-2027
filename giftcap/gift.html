@@ -1021,3 +1021,37 @@
   </script>
 </body>
 </html>
+<script>
+  const JSONBIN_ID  = "6b2d48f327a63f3294d86131";
+  const JSONBIN_KEY = "$2a$10$266ewyTtqbA0TVMCDJT0i.KBzCSROMI9tTRpnvCEuigfYKORF.1O";
+  const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_ID}`;
+
+  async function saveReplyToWeb(giftId, replyObj) {
+    const current = await fetch(`${JSONBIN_URL}/latest`, {
+      headers: { "X-Master-Key": JSONBIN_KEY }
+    }).then(r => r.json()).catch(() => ({ record: { replies: [] } }));
+
+    const replies = Array.isArray(current.record?.replies) ? current.record.replies : [];
+    replies.push({ giftId, ...replyObj, createdAt: Date.now() });
+
+    const res = await fetch(JSONBIN_URL, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Master-Key": JSONBIN_KEY
+      },
+      body: JSON.stringify({ replies })
+    });
+    return res.ok;
+  }
+
+  async function loadRepliesFromWeb(giftId) {
+    const res = await fetch(`${JSONBIN_URL}/latest`, {
+      headers: { "X-Master-Key": JSONBIN_KEY }
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    const list = Array.isArray(data.record?.replies) ? data.record.replies : [];
+    return giftId ? list.filter(item => item.giftId === giftId) : list;
+  }
+</script>
