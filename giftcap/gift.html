@@ -85,7 +85,6 @@
     .gift-lid { transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease; transform-origin: left bottom; }
     .gift-open .gift-lid { transform: translate(-18px, -38px) rotate(-28deg); opacity: 0.92; }
 
-    /* === مشهد البيت الشتوي + الثلج + الأضواء + حركة GIF نحو البيت === */
     .house-scene {
       position: absolute;
       bottom: 36px;
@@ -403,7 +402,6 @@
       <div class="text-3xl sm:text-4xl">🎉🎁</div>
       <h2 class="text-lg sm:text-xl font-black text-rose-600">كل عام وأنتِ بألف خير · 2027</h2>
 
-      <!-- كارت الهدية المفتوحة -->
       <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3.5 sm:p-4 space-y-3 text-right">
         <div class="flex items-center justify-between gap-2 border-b border-rose-200/80 pb-2">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -461,6 +459,40 @@
   </script>
 
   <script>
+    const JSONBIN_ID  = "6b2d48f327a63f3294d86131";
+    const JSONBIN_KEY = "$2a$10$266ewyTtqbA0TVMCDJT0i.KBzCSROMI9tTRpnvCEuigfYKORF.1O";
+    const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_ID}`;
+    const GIFT_ID     = "shahad-gift-2027";
+
+    async function saveReplyToWeb(giftId, replyObj) {
+      const current = await fetch(`${JSONBIN_URL}/latest`, {
+        headers: { "X-Master-Key": JSONBIN_KEY }
+      }).then(r => r.json()).catch(() => ({ record: { replies: [] } }));
+
+      const replies = Array.isArray(current.record?.replies) ? current.record.replies : [];
+      replies.push({ giftId, ...replyObj, createdAt: Date.now() });
+
+      const res = await fetch(JSONBIN_URL, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Master-Key": JSONBIN_KEY
+        },
+        body: JSON.stringify({ replies })
+      });
+      return res.ok;
+    }
+
+    async function loadRepliesFromWeb(giftId) {
+      const res = await fetch(`${JSONBIN_URL}/latest`, {
+        headers: { "X-Master-Key": JSONBIN_KEY }
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const list = Array.isArray(data.record?.replies) ? data.record.replies : [];
+      return giftId ? list.filter(item => item.giftId === giftId) : list;
+    }
+
     const DEFAULT_CONFIG = {
       carrier: 'person',
       personPhoto: '',
@@ -478,6 +510,7 @@
     let replyCarrier = 'person';
     let replyPhotoData = '';
     let ownerForceUnlock = false;
+    let inboxItems = [];
 
     function isRecipientLink() {
       return SEALED_FOREVER || (window.location.hash || '').startsWith('#gift=');
@@ -543,8 +576,7 @@
 
     function previewIncomingGift(index) {
       if (!isOwnerView()) return;
-      const items = loadInbox();
-      const item = items[index];
+      const item = inboxItems[index];
       if (!item) return;
       if (!ownerConfigSnapshot) ownerConfigSnapshot = Object.assign({}, config);
 
@@ -573,7 +605,7 @@
         return;
       }
       panel.classList.remove('hidden');
-      const items = loadInbox();
+      const items = inboxItems;
       const list = document.getElementById('inbox-list');
       document.getElementById('inbox-count').textContent = String(items.length);
       if (!items.length) {
@@ -600,10 +632,29 @@
       `).join('');
     }
 
+    async function refreshInboxFromWeb() {
+      const localItems = loadInbox();
+      inboxItems = localItems;
+      renderInbox();
+      const webItems = await loadRepliesFromWeb(GIFT_ID);
+      if (Array.isArray(webItems)) {
+        const merged = [...webItems];
+        localItems.forEach(local => {
+          const exists = merged.some(w => w.at === local.at && w.text === local.text && w.from === local.from);
+          if (!exists) merged.push(local);
+        });
+        merged.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        inboxItems = merged;
+        saveInbox(merged.slice(0, 50));
+        renderInbox();
+      }
+    }
+
     function pushIncomingGift(entry) {
       const items = loadInbox();
       items.unshift(entry);
       saveInbox(items);
+      inboxItems = items;
       renderInbox();
     }
 
@@ -957,7 +1008,7 @@
       showToast('تم تحميل ملف الهدية المختوم والجاهز للإرسال! 🎁');
     });
 
-    document.getElementById('btn-send-reply').addEventListener('click', () => {
+    document.getElementById('btn-send-reply').addEventListener('click', async () => {
       const from = document.getElementById('inp-reply-name').value.trim() || 'المستلم';
       const text = document.getElementById('inp-reply-msg').value.trim();
       if (!text) return;
@@ -969,7 +1020,13 @@
         targetDateTime: new Date(Date.now() - 1000).toISOString().slice(0, 16),
         at: new Date().toLocaleString('ar-IQ')
       };
-      if (isOwnerView()) pushIncomingGift(entry);
+
+      pushIncomingGift(entry);
+      const saved = await saveReplyToWeb(GIFT_ID, entry).catch(() => false);
+      if (saved) {
+        await refreshInboxFromWeb();
+      }
+
       try {
         const payload = btoa(unescape(encodeURIComponent(JSON.stringify(entry))));
         const replyLink = `${window.location.origin}${window.location.pathname}#reply=${encodeURIComponent(payload)}`;
@@ -978,11 +1035,12 @@
         linkInput.classList.remove('hidden');
         if (navigator.clipboard) navigator.clipboard.writeText(replyLink).catch(() => {});
       } catch (e) {}
+
       document.getElementById('inp-reply-msg').value = '';
       replyPhotoData = '';
       document.getElementById('reply-photo-status').textContent = 'بدون صورة';
       updateReplyCarrierButtons();
-      showToast('تم تجهيز رابط ردك ونسخه — أرسله لصاحب الهدية 💌');
+      showToast(saved ? 'تم حفظ ردك أونلاين وتجهيز الرابط 💌' : 'تم حفظ ردك محلياً (تحققي من JSONBin)');
     });
 
     document.getElementById('btn-back-my-gift').addEventListener('click', () => {
@@ -1002,6 +1060,7 @@
         const entry = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h.slice(7))))));
         try { localStorage.setItem(OWNER_KEY, '1'); } catch (e) {}
         pushIncomingGift(entry);
+        saveReplyToWeb(GIFT_ID, entry).catch(() => {});
         showToast('وصلتك رسالة هدية جديدة 💌');
       } catch (e) {}
     })();
@@ -1014,44 +1073,10 @@
     });
 
     updateReplyCarrierButtons();
-    renderInbox();
     updateUIState();
+    refreshInboxFromWeb();
     updateCountdown();
     setInterval(updateCountdown, 1000);
   </script>
 </body>
 </html>
-<script>
-  const JSONBIN_ID  = "6b2d48f327a63f3294d86131";
-  const JSONBIN_KEY = "$2a$10$266ewyTtqbA0TVMCDJT0i.KBzCSROMI9tTRpnvCEuigfYKORF.1O";
-  const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_ID}`;
-
-  async function saveReplyToWeb(giftId, replyObj) {
-    const current = await fetch(`${JSONBIN_URL}/latest`, {
-      headers: { "X-Master-Key": JSONBIN_KEY }
-    }).then(r => r.json()).catch(() => ({ record: { replies: [] } }));
-
-    const replies = Array.isArray(current.record?.replies) ? current.record.replies : [];
-    replies.push({ giftId, ...replyObj, createdAt: Date.now() });
-
-    const res = await fetch(JSONBIN_URL, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Master-Key": JSONBIN_KEY
-      },
-      body: JSON.stringify({ replies })
-    });
-    return res.ok;
-  }
-
-  async function loadRepliesFromWeb(giftId) {
-    const res = await fetch(`${JSONBIN_URL}/latest`, {
-      headers: { "X-Master-Key": JSONBIN_KEY }
-    });
-    if (!res.ok) return [];
-    const data = await res.json();
-    const list = Array.isArray(data.record?.replies) ? data.record.replies : [];
-    return giftId ? list.filter(item => item.giftId === giftId) : list;
-  }
-</script>
